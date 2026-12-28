@@ -1,0 +1,15 @@
+COMPANY "TechCorp" {
+    MIN_CGPA 7.0;
+    MAX_BACKLOGS 0;
+    MIN_TENTH 60;
+    MIN_TWELFTH 60;
+    REQUIRED_SKILLS ["Python", "SQL"];
+}
+STUDENT "Student A" {
+    CGPA 8.2;
+    BACKLOGS 0;
+    TENTH 85;
+    TWELFTH 78;
+    SKILLS ["Python", "SQL", "Java"];
+}
+CHECK_ELIGIBILITY "Student A" FOR "TechCorp";

@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlacementPrepLang</title>
+<style>
+body{background:#f4f7f7;color:#102641;font:16px system-ui;margin:4% auto;padding:0 5%;max-width:1300px}
+small{letter-spacing:2px;color:#006858;font-weight:bold}h1{font-size:clamp(26px,5vw,52px);margin:10px 0}
+main{display:grid;grid-template-columns:1fr 1fr;gap:32px}h2{font-size:19px}
+textarea,pre{box-sizing:border-box;width:100%;font:15px/1.55 monospace;padding:18px;border:0;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{background:#102641;color:#efffff;min-height:440px;resize:vertical}
+pre{background:white;border:1px solid #d7e2e3}select,button{padding:10px 14px;font:inherit;border:1px solid #bbcaca;border-radius:6px;background:white;margin:6px 8px 6px 0}
+button{background:#006858;color:white;cursor:pointer}summary{cursor:pointer;color:#006858;font-weight:bold} @media(max-width:900px){main{grid-template-columns:1fr}}
+</style>
+<small>CAMPUS PLACEMENT ELIGIBILITY</small><h1>PlacementPrepLang</h1>
+<p>Edit the rules or student record, then run the check. Choosing a new example replaces your edits.</p>
+<label>Example <select id="sample"></select></label><button id="run" disabled>Run check</button>
+<main><section><h2>Program</h2><textarea aria-label="Program" spellcheck="false"></textarea></section>
+<section><h2>Eligibility result</h2><pre id="result" aria-live="polite"></pre>
+<h2>1. Lexer output</h2><p id="lex"></p>
+<details><summary>View token table</summary><div class="scroll"><table><thead><tr><th>Line</th><th>Column</th><th>Type</th><th>Text</th></tr></thead><tbody></tbody></table></div></details>
+<h2>2. Parser output</h2><p id="parse"></p>
+<details id="graph"><summary>Explore parse tree</summary><div id="tree"></div></details>
+<details id="plain"><summary>ANTLR text tree</summary><pre id="raw"></pre></details></section></main>
+<style>
+main>section{min-width:0}.scroll,#tree{overflow:auto;max-height:410px;background:white;padding:10px}
+table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:8px;border-bottom:1px solid #dce6e7;font:14px monospace}th{position:sticky;top:0;background:#102641;color:white}
+details{margin:12px 0}#tree details,#tree div{border-left:2px solid #bddcd4;padding-left:14px;margin:6px 0 6px 9px;font:15px monospace}
+#tree summary{font:600 15px monospace}#tree div{white-space:pre-wrap}
+</style>
+<script>
+const el=s=>document.querySelector(s), src=el('textarea'), sample=el('select'), btn=el('button');
+const make=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+function draw(t,depth=0){
+ if(typeof t==='string')return make('div',t);
+ const d=document.createElement('details');d.open=depth<2;
+ d.append(make('summary',t[0]));
+ for(const child of t[1])d.append(draw(child,depth+1));
+ return d;
+}
+let revision=0;
+function clearOutput(msg){
+ for(const id of ['#lex','#parse','#tree','#raw','tbody'])el(id).replaceChildren();
+ el('#graph').hidden=el('#plain').hidden=true;el('#result').textContent=msg;
+}
+async function evaluate(){
+ const id=++revision;clearOutput('Checking…');
+ try{
+ const response=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(src.value)});
+ if(!response.ok)throw Error('Check input size (64 KB maximum).');
+ const d=await response.json();if(id!==revision)return;
+ el('#result').textContent=d.result;
+ el('#lex').textContent=d.lexer+' · '+d.tokens.length+' tokens'+(d.tree||d.parser!=='Not run'?' including EOF':' before error');
+ el('#parse').textContent=d.parser;
+ for(const row of d.tokens){const tr=document.createElement('tr');for(const v of row)tr.append(make('td',v));el('tbody').append(tr)}
+ if(d.tree){el('#graph').hidden=el('#plain').hidden=false;el('#tree').append(draw(d.tree));el('#raw').textContent=d.raw}
+ }catch(e){if(id===revision)clearOutput(e.message)}
+}
+src.oninput=()=>{revision++;clearOutput('Run again to check your edits.')};
+btn.onclick=evaluate;
+fetch('/examples').then(r=>r.json()).then(data=>{
+ for(const key of Object.keys(data))sample.add(new Option(key.replaceAll('_',' '),key));
+ sample.onchange=()=>{src.value=data[sample.value];evaluate()};sample.value='eligible';btn.disabled=false;sample.onchange()
+})
+</script></html>

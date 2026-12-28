@@ -1,0 +1,9 @@
+Student A / TechCorp — INELIGIBLE
+PASS  CGPA: 8.2 (minimum 7.0)
+PASS  Backlogs: 0 (maximum 0)
+PASS  Class 10 (%): 85 (minimum 60)
+PASS  Class 12 (%): 78 (minimum 60)
+FAIL  Missing skills: SQL
+
+Parse tree
+(program (company COMPANY "TechCorp" { (minCgpa MIN_CGPA 7.0 ;) (maxBacklogs MAX_BACKLOGS 0 ;) (minTenth MIN_TENTH 60 ;) (minTwelfth MIN_TWELFTH 60 ;) (requiredSkills REQUIRED_SKILLS (skillList [ "Python" , "SQL" ]) ;) }) (student STUDENT "Student A" { (cgpa CGPA 8.2 ;) (backlogs BACKLOGS 0 ;) (tenth TENTH 85 ;) (twelfth TWELFTH 78 ;) (skills SKILLS (skillList [ "Python" , "Java" ]) ;) }) (check CHECK_ELIGIBILITY "Student A" FOR "TechCorp" ;) <EOF>)
